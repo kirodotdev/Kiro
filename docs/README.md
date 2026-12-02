@@ -1,34 +1,55 @@
-# GitHub Issue Automation Documentation
+# GitHub Issue Automation
 
-This directory contains detailed documentation for the GitHub issue automation project.
+The issue automation uses TypeScript scripts and GitHub Actions to triage issues,
+find duplicates, and close stale issues.
 
-## Quick Start
+## Build from a clean checkout
 
-- **[LOCAL_TESTING_QUICKSTART.md](LOCAL_TESTING_QUICKSTART.md)** - 5-minute guide to test locally
+Use Node.js 20 and npm to match the [issue triage workflow](../.github/workflows/issue-triage.yml).
+From the repository root, run the following commands.
 
-## Project Status
+```sh
+cd scripts
+npm ci
+npm run build
+```
 
-- **[COMPLETION_STATUS.md](COMPLETION_STATUS.md)** - Complete project status and deployment readiness
+`npm ci` installs dependencies from the lockfile. The build writes JavaScript to
+`scripts/dist/` and needs no AWS or GitHub credentials.
 
-## Testing
+## Run the unit tests
 
-- **[TESTING_SUMMARY.md](TESTING_SUMMARY.md)** - Comprehensive testing guide and options
+From `scripts/`, run `npm test` to start the Jest unit suite. This command needs no
+AWS or GitHub credentials. If Jest stops before collecting tests with
+`ReferenceError: module is not defined in ES module scope`, see
+[PR #12554](https://github.com/kirodotdev/Kiro/pull/12554) for the configuration fix.
+See the [test directory guide](../scripts/test/README.md) for individual test scripts.
 
-## Features Explained
+## Run the Bedrock smoke test
 
-- **[STALE_ISSUE_CLOSING_EXPLAINED.md](STALE_ISSUE_CLOSING_EXPLAINED.md)** - How the stale issue closing system works
-- **[STALE_ISSUE_TIMELINE_EXAMPLES.md](STALE_ISSUE_TIMELINE_EXAMPLES.md)** - Visual timeline examples of issue lifecycle
+From `scripts/`, run `npm run test:local` to build the scripts and run the live
+Bedrock smoke test. Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in your shell
+for an identity with access to invoke the model. `AWS_REGION` defaults to
+`us-east-1`. See [the environment variable example](../scripts/.env.example) for
+the names and defaults.
 
-## Technical Fixes
+To include duplicate detection, also set `GITHUB_TOKEN` with read access to
+issues in your test repository and set `REPOSITORY_OWNER` and `REPOSITORY_NAME` to
+select that repository. The harness skips duplicate detection when
+`GITHUB_TOKEN` is unset. Review the output for individual errors and skipped
+checks.
 
-- **[MODEL_ID_FIX_SUMMARY.md](MODEL_ID_FIX_SUMMARY.md)** - AWS Bedrock model ID fix documentation
-- **[PROMPT_INJECTION_FIX_SUMMARY.md](PROMPT_INJECTION_FIX_SUMMARY.md)** - Security fix for prompt injection vulnerability
+## Verify the GitHub Actions workflows
 
-## Additional Resources
+Follow the [workflow setup guide](../.github/workflows/README.md#setup-instructions)
+in a repository you control. The [triage](../.github/workflows/issue-triage.yml),
+[duplicate closure](../.github/workflows/close-duplicates.yml), and
+[stale issue closure](../.github/workflows/close-stale.yml) workflows can change
+labels, post comments, or close issues. Use test issues and review the Actions
+job logs and run summary to verify the expected changes.
 
-For setup and deployment documentation, see the `.github/` directory:
-- `.github/QUICKSTART.md` - 15-minute deployment guide
-- `.github/AUTOMATION_SETUP.md` - Complete setup documentation
-- `.github/LOCAL_TESTING.md` - Detailed local testing guide
-- `scripts/README.md` - Scripts documentation
-- `.github/workflows/README.md` - Workflows documentation
+## Further reading
+
+- [Automation script reference](../scripts/README.md)
+- [Stale issue closure](STALE_ISSUE_CLOSING_EXPLAINED.md)
+- [Issue lifecycle examples](STALE_ISSUE_TIMELINE_EXAMPLES.md)
