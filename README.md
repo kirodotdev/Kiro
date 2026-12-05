@@ -21,6 +21,7 @@ This repository is the public issue and feedback tracker for Kiro. Use it to rep
 - [Report a bug](https://github.com/kirodotdev/Kiro/issues/new?template=bug_report.yml)
 - [Suggest an idea](https://github.com/kirodotdev/Kiro/issues/new?template=feature_request.yml)
 - [Browse existing issues](https://github.com/kirodotdev/Kiro/issues)
+- [Contribute to this repository](CONTRIBUTING.md)
 
 For questions and community support, join the [Kiro Discord server](https://discord.gg/kirodotdev).
 
